@@ -8,7 +8,7 @@ import {VmSafe} from "./Vm.sol";
 // ```
 // using stdJson for string;
 // string memory json = vm.readFile("<some_path>");
-// json.readUint("<json_path>");
+// json.readUint(".<json_path>");
 // ```
 // To write:
 // ```
@@ -19,14 +19,21 @@ import {VmSafe} from "./Vm.sol";
 // string memory finalJson = json.serialize("c", semiFinal);
 // finalJson.write("<some_path>");
 // ```
+//
+// NOTE: All `key` parameters used for JSON parsing must start with a `.` and
+// follow the JSONPath syntax supported by Forge's cheatcodes.
 
 library stdJson {
     VmSafe private constant vm = VmSafe(address(uint160(uint256(keccak256("hevm cheat code")))));
 
+    /// @dev Returns whether the JSON object contains the JSONPath `key`.
+    /// The `key` parameter must start with a `.`.
     function keyExists(string memory json, string memory key) internal view returns (bool) {
         return vm.keyExistsJson(json, key);
     }
 
+    /// @dev Parses the value at the JSONPath `key` as raw bytes.
+    /// The `key` parameter must start with a `.`.
     function parseRaw(string memory json, string memory key) internal pure returns (bytes memory) {
         return vm.parseJson(json, key);
     }
